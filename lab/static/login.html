@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head><title>Login</title></head>
+<body>
+<h1>Login</h1>
+<form id="loginForm" method="POST" action="/auth/login">
+  <input type="text" name="username" placeholder="Username" />
+  <input type="password" name="password" placeholder="Password" />
+  <button type="submit">Login</button>
+</form>
+<div id="message"></div>
+<script>
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const resp = await fetch('/auth/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        username: formData.get('username'),
+        password: formData.get('password'),
+      }),
+      credentials: 'include',
+    });
+    const msg = document.getElementById('message');
+    if (resp.ok) {
+      msg.textContent = 'Login success!';
+      window.location.href = '/';
+    } else {
+      msg.textContent = 'Login failed.';
+    }
+  });
+</script>
+</body>
+</html>

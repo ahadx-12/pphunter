@@ -1,0 +1,37 @@
+{
+  "pphunter_version": "0.2.0",
+  "target": "https://www.trentu.ca/callout/ajax",
+  "scan_date": "2026-03-22T01:03:06.737815Z",
+  "libraries": [],
+  "source_maps_exposed": [],
+  "cspp_findings": [],
+  "sspp_findings": [],
+  "gadget_chains": [],
+  "poc_packages": [],
+  "xss_findings": [],
+  "cors_findings": [],
+  "jwt_findings": [],
+  "library_intel": [],
+  "endpoint_classifications": [
+    {
+      "url": "https://www.trentu.ca/callout/ajax",
+      "is_json_api": false,
+      "is_html": false,
+      "is_sensitive": false,
+      "confidence": "low",
+      "json_keys": null,
+      "content_type": null
+    }
+  ],
+  "ai_analysis": null,
+  "summary": {
+    "total_findings": 0,
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "libraries_detected": 0,
+    "source_maps_exposed": 0,
+    "rce_viable_paths": 0
+  }
+}

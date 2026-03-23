@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>PPHunter Lab</title>
+</head>
+<body>
+  <div id="app">PPHunter Lab — Vulnerable Test Application</div>
+  <div id="content"></div>
+
+  <!-- Simulated library markers for js_analyzer Level 2/3 detection -->
+  <script src="/static/bundle.js"></script>
+
+  <script>
+    // --- Config object used by gadget targets ---
+    var config = {
+      transport_url: undefined,
+      htmlContent: undefined
+    };
+
+    // --- Vulnerable hash param merge (CSPP surface) ---
+    function applyHashParams() {
+      const hash = location.hash.slice(1);
+      if (!hash) return;
+      const params = new URLSearchParams(hash);
+      const options = {};
+      for (const [key, value] of params.entries()) {
+        // Deliberately vulnerable: no key sanitization
+        const parts = key.split('[').map(p => p.replace(']', ''));
+        let obj = options;
+        for (let i = 0; i < parts.length - 1; i++) {
+          obj[parts[i]] = obj[parts[i]] || {};
+          obj = obj[parts[i]];
+        }
+        obj[parts[parts.length - 1]] = value;
+      }
+      // Merge into Object.prototype via spread — the vulnerable sink
+      if (options.__proto__) {
+        Object.assign(Object.prototype, options.__proto__);
+      }
+    }
+
+    window.addEventListener('hashchange', applyHashParams);
+    applyHashParams();
+
+    // --- postMessage handler (postMessage surface) ---
+    window.addEventListener('message', function(event) {
+      if (event.origin !== location.origin) return;
+      try {
+        const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+        // Vulnerable merge of postMessage data
+        if (data && data.__proto__) {
+          Object.assign(Object.prototype, data.__proto__);
+        }
+      } catch(e) {}
+    });
+
+    // --- XSS gadget target: script.src from config.transport_url ---
+    (function() {
+      if (config.transport_url) {
+        var s = document.createElement('script');
+        s.src = config.transport_url;
+        document.body.appendChild(s);
+      }
+    })();
+
+    // --- innerHTML gadget target ---
+    (function() {
+      var container = document.getElementById('content');
+      if (container && config.htmlContent) {
+        container.innerHTML = config.htmlContent;
+      }
+    })();
+
+    // --- XHR to JSON endpoint (so crawler picks it up) ---
+    fetch('/api/users')
+      .then(r => r.json())
+      .then(data => { window._users = data; });
+
+    // --- WebSocket connection (so crawler detects it) ---
+    var ws = new WebSocket('ws://' + location.host + '/ws');
+    ws.onmessage = function(e) { console.log('ws:', e.data); };
+    ws.onopen = function() { ws.send(JSON.stringify({type: 'init'})); };
+  </script>
+</body>
+</html>

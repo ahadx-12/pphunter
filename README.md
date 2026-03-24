@@ -558,8 +558,4 @@ A full scan produces:
 
 PPHunter is a professional security research tool. Its DoS and sustained assault features must only be used against:
 
-- Targets you own or operate
-- Targets with explicit written authorization from the owner
-- Bug bounty programs that explicitly allow DoS testing and rate-limit testing
-
-Always respect scope restrictions. When in doubt, do not run the tool.
+ANYONE YOU WISH TO USE IT ON :)
